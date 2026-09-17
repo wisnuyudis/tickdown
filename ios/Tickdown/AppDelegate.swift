@@ -14,6 +14,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
+    // Fill the report metadata before anything can be reported: the SDK is
+    // already watching by the time this runs, and a threat found now would
+    // otherwise reach the dashboard with nothing identifying it.
+    DRCustomMetadata.bootstrap()
+
     // Before React Native starts: a call already in progress at launch is
     // reported immediately, and native modules are only built on first use.
     CallRiskMonitor.startMonitoring()

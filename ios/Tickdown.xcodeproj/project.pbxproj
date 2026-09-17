@@ -26,6 +26,8 @@
 		ADEF0001C0DE0001C0DE0001 /* AppSealingInterfaceBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = ADEF0002C0DE0002C0DE0002 /* AppSealingInterfaceBridge.mm */; };
 		ADEF0004C0DE0004C0DE0004 /* CallRiskMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADEF0006C0DE0006C0DE0006 /* CallRiskMonitor.swift */; };
 		ADEF0005C0DE0005C0DE0005 /* CallRiskMonitor.m in Sources */ = {isa = PBXBuildFile; fileRef = ADEF0007C0DE0007C0DE0007 /* CallRiskMonitor.m */; };
+		ADEF0008C0DE0008C0DE0008 /* DRCustomMetadata.mm in Sources */ = {isa = PBXBuildFile; fileRef = ADEF000AC0DE000AC0DE000A /* DRCustomMetadata.mm */; };
+		ADEF0009C0DE0009C0DE0009 /* DeviceIdentityBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = ADEF000CC0DE000CC0DE000C /* DeviceIdentityBridge.mm */; };
 		B7CDFD373433F88CFA078C51 /* TickdownActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76460A8AAC2F7ADC5E526133 /* TickdownActivityAttributes.swift */; };
 /* End PBXBuildFile section */
 
@@ -85,6 +87,10 @@
 		ADEF0003C0DE0003C0DE0003 /* AppSealingInterfaceBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = AppSealingInterfaceBridge.h; path = AppSealingSDK/AppSealingInterfaceBridge.h; sourceTree = "<group>"; };
 		ADEF0006C0DE0006C0DE0006 /* CallRiskMonitor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CallRiskMonitor.swift; path = Tickdown/CallRiskMonitor.swift; sourceTree = "<group>"; };
 		ADEF0007C0DE0007C0DE0007 /* CallRiskMonitor.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = CallRiskMonitor.m; path = Tickdown/CallRiskMonitor.m; sourceTree = "<group>"; };
+		ADEF000AC0DE000AC0DE000A /* DRCustomMetadata.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = DRCustomMetadata.mm; path = Tickdown/DRCustomMetadata.mm; sourceTree = "<group>"; };
+		ADEF000BC0DE000BC0DE000B /* DRCustomMetadata.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = DRCustomMetadata.h; path = Tickdown/DRCustomMetadata.h; sourceTree = "<group>"; };
+		ADEF000CC0DE000CC0DE000C /* DeviceIdentityBridge.mm */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.cpp.objcpp; name = DeviceIdentityBridge.mm; path = Tickdown/DeviceIdentityBridge.mm; sourceTree = "<group>"; };
+		ADEF000DC0DE000DC0DE000D /* Tickdown-Bridging-Header.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; name = "Tickdown-Bridging-Header.h"; path = "Tickdown/Tickdown-Bridging-Header.h"; sourceTree = "<group>"; };
 		C104D74D9EA94700981F266F /* AppSealingFramework.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = AppSealingFramework.xcframework; path = AppSealingSDK/Release/AppSealingFramework.xcframework; sourceTree = "<group>"; };
 		C9DDE3330927400FA3C56052 /* LEASection.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = LEASection.mm; path = AppSealingSDK/LEASection.mm; sourceTree = "<group>"; };
 		CA5035D0DF7CE4D6A5ACB312 /* NotificationManager.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = NotificationManager.m; path = Tickdown/NotificationManager.m; sourceTree = "<group>"; };
@@ -149,6 +155,10 @@
 				CA5035D0DF7CE4D6A5ACB312 /* NotificationManager.m */,
 				ADEF0006C0DE0006C0DE0006 /* CallRiskMonitor.swift */,
 				ADEF0007C0DE0007C0DE0007 /* CallRiskMonitor.m */,
+				ADEF000BC0DE000BC0DE000B /* DRCustomMetadata.h */,
+				ADEF000AC0DE000AC0DE000A /* DRCustomMetadata.mm */,
+				ADEF000CC0DE000CC0DE000C /* DeviceIdentityBridge.mm */,
+				ADEF000DC0DE000DC0DE000D /* Tickdown-Bridging-Header.h */,
 			);
 			name = Tickdown;
 			sourceTree = "<group>";
@@ -430,6 +440,8 @@
 				292F903C61D7EDEFDD019E9C /* NotificationManager.m in Sources */,
 				ADEF0004C0DE0004C0DE0004 /* CallRiskMonitor.swift in Sources */,
 				ADEF0005C0DE0005C0DE0005 /* CallRiskMonitor.m in Sources */,
+				ADEF0008C0DE0008C0DE0008 /* DRCustomMetadata.mm in Sources */,
+				ADEF0009C0DE0009C0DE0009 /* DeviceIdentityBridge.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -486,6 +498,7 @@
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_OBJC_BRIDGING_HEADER = "Tickdown/Tickdown-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -525,6 +538,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_OBJC_BRIDGING_HEADER = "Tickdown/Tickdown-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				VERSIONING_SYSTEM = "apple-generic";
