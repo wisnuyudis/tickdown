@@ -198,6 +198,14 @@ static NSDictionary<NSString *, id> *DRStoredMetadata(void)
         // Stored bare. The SDK wraps it as `customMetadata` itself, and wrapping
         // it again here would nest it one level too deep (Part 9.2).
         written = DRKeychainWrite(kMetadataService, kMetadataAccount, json);
+#if DEBUG
+        // The slot is invisible from outside the app, and a sealed build is the
+        // only place the result of getting it wrong shows up. Print what went in
+        // so a Debug run can be checked without waiting for the dashboard.
+        if (written) {
+            NSLog(@"[DRCustomMetadata] Report metadata now: %@", valid);
+        }
+#endif
     }
 
     [lock unlock];
