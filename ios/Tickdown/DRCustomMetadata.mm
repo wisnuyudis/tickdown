@@ -6,9 +6,11 @@
 static NSString *const kMetadataService = @"com.doverunner.storage";
 static NSString *const kMetadataAccount = @"doverunner.custom_metadata";
 
-/// Our own slot, holding the identifier we generate.
+/// Our own slots. The device key seeds identifier generation; the client
+/// identifier is what JavaScript settled on and what every report carries.
 static NSString *const kIdentityService = @"com.wisnu.tickdown.identity";
-static NSString *const kIdentityAccount = @"device_uuid";
+static NSString *const kDeviceKeyAccount = @"device_key";
+static NSString *const kClientIDAccount = @"client_id";
 
 /// Part 9.3. The SDK drops anything over these limits without reporting it, so
 /// the first sign of trouble would be a field quietly missing from a report
@@ -17,10 +19,18 @@ static const NSUInteger kMaxEntries = 5;
 static const NSUInteger kMaxKeyBytes = 64;
 static const NSUInteger kMaxValueBytes = 512;
 
-/// Kept even when the payload has to be trimmed. A report with no device
+/// Kept even when the payload has to be trimmed. A report with no client
 /// identifier cannot be tied to anything, which defeats the point of the
 /// feature; any other key is worth losing before this one.
-static NSString *const kPinnedKey = @"device_uuid";
+static NSString *const kPinnedKey = @"client_id";
+
+/// What `client_id` says before onboarding has minted one.
+///
+/// A placeholder rather than an absent key, because the two mean different
+/// things and only one of them is a bug: this value says "the app had not got
+/// that far yet", while a missing `client_id` says something went wrong in
+/// code that was supposed to always run.
+static NSString *const kUnassignedClientID = @"unassigned";
 
 @implementation DRCustomMetadata
 
@@ -77,23 +87,86 @@ static BOOL DRKeychainWrite(NSString *service, NSString *account, NSData *data)
 
 #pragma mark - Identifiers
 
-+ (NSString *)deviceUUID
++ (NSString *)deviceKey
 {
     // Cached for the life of the process so that a failing Keychain cannot hand
-    // out two different identifiers within one run.
+    // out two different keys within one run.
     static NSString *cached = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        NSData *stored = DRKeychainRead(kIdentityService, kIdentityAccount);
+        NSData *stored = DRKeychainRead(kIdentityService, kDeviceKeyAccount);
         if (stored.length > 0) {
             cached = [[NSString alloc] initWithData:stored encoding:NSUTF8StringEncoding];
         }
         if (cached.length == 0) {
             cached = [[NSUUID UUID] UUIDString];
-            DRKeychainWrite(kIdentityService, kIdentityAccount, [cached dataUsingEncoding:NSUTF8StringEncoding]);
+            DRKeychainWrite(kIdentityService, kDeviceKeyAccount, [cached dataUsingEncoding:NSUTF8StringEncoding]);
         }
     });
     return cached;
+}
+
+/// Guards the cached client identifier. Not dispatch_once, because unlike the
+/// device key this value starts out absent and appears later, part way through
+/// the run, when onboarding finishes.
+static NSLock *DRClientIDLock(void)
+{
+    static NSLock *lock = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        lock = [[NSLock alloc] init];
+    });
+    return lock;
+}
+
+static NSString *_Nullable DRCachedClientID = nil;
+
++ (nullable NSString *)clientID
+{
+    NSLock *lock = DRClientIDLock();
+    [lock lock];
+    if (DRCachedClientID.length == 0) {
+        NSData *stored = DRKeychainRead(kIdentityService, kClientIDAccount);
+        if (stored.length > 0) {
+            DRCachedClientID = [[NSString alloc] initWithData:stored encoding:NSUTF8StringEncoding];
+        }
+    }
+    NSString *result = DRCachedClientID;
+    [lock unlock];
+    return result.length > 0 ? result : nil;
+}
+
++ (BOOL)setClientID:(NSString *)clientID
+{
+    if (![clientID isKindOfClass:[NSString class]] || clientID.length == 0 ||
+        [clientID lengthOfBytesUsingEncoding:NSUTF8StringEncoding] > kMaxValueBytes) {
+        NSLog(@"[DRCustomMetadata] Refusing an empty or oversized client identifier");
+        return NO;
+    }
+
+    NSString *existing = [self clientID];
+    if (existing.length > 0 && ![existing isEqualToString:clientID]) {
+        // Whoever asked for this has a bug, and honouring it would split one
+        // device across two Firestore documents for good. Say so loudly and
+        // keep the identifier already in use.
+        NSLog(@"[DRCustomMetadata] Already reporting as %@, refusing to become %@", existing, clientID);
+        return NO;
+    }
+
+    NSLock *lock = DRClientIDLock();
+    [lock lock];
+    BOOL written = DRKeychainWrite(kIdentityService, kClientIDAccount, [clientID dataUsingEncoding:NSUTF8StringEncoding]);
+    if (written) {
+        DRCachedClientID = clientID;
+    }
+    [lock unlock];
+
+    if (!written) {
+        return NO;
+    }
+    // Replaces the placeholder bootstrap left behind, so reports from the rest
+    // of this run already carry the real identifier.
+    return [self mergeMetadata:@{ kPinnedKey : clientID }];
 }
 
 + (NSString *)sessionID
@@ -223,8 +296,15 @@ static NSDictionary<NSString *, id> *DRStoredMetadata(void)
 #endif
 
     // Four of the five slots, leaving one for whatever JavaScript adds later.
+    //
+    // On a device that has onboarded, the identifier is already in the
+    // Keychain and every report from this launch carries it. On a first run it
+    // is not, and cannot be: minting one needs Firestore to confirm it is free,
+    // which needs JavaScript and a network. Reports from those first seconds
+    // go out marked `unassigned`, and `setClientID:` overwrites that as soon as
+    // onboarding finishes.
     [self mergeMetadata:@{
-        @"device_uuid" : [self deviceUUID],
+        kPinnedKey : [self clientID] ?: kUnassignedClientID,
         @"session_id" : [self sessionID],
         @"app_version" : version,
         @"app_environment" : environment,

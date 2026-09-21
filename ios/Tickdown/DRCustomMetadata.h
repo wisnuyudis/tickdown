@@ -15,16 +15,36 @@ NS_ASSUME_NONNULL_BEGIN
 ///
 /// Without it every report is anonymous: you learn that someone attacked the
 /// app, never whether it was one device trying twelve times or twelve devices
-/// trying once. The identifier here is random and means nothing on its own —
-/// it is useful only once the backend stores which account was using it, and
-/// that mapping never leaves our own systems.
+/// trying once. The identifier here means nothing on its own — it is useful
+/// only once Firestore stores what is known about it, and that mapping never
+/// leaves our own systems.
 @interface DRCustomMetadata : NSObject
 
-/// A random identifier for this install, created once and kept in the Keychain.
+/// A stable key for this device, created once and kept in the Keychain.
 ///
 /// Survives uninstall, because Keychain items do. That is deliberate: an
 /// attacker who reinstalls to shake off the identifier keeps the same one.
-+ (NSString *)deviceUUID;
+///
+/// Never reported. It is the seed JavaScript mixes into `client_id`, and only
+/// eight bits of its hash reach that identifier, so nothing about this value
+/// can be read back out of a report.
++ (NSString *)deviceKey;
+
+/// The identifier this install reports under, or nil on a device that has not
+/// finished onboarding yet.
+///
+/// JavaScript mints it — see `src/domain/clientId.ts` — because Firestore has
+/// to agree that the identifier is free before it can be kept, and that
+/// conversation happens in JavaScript. This class only stores the answer.
++ (nullable NSString *)clientID;
+
+/// Stores `clientID` and puts it in the report slot, for good.
+///
+/// Refuses a second, different identifier: the whole point of the value is
+/// that it does not change, and a device that reported under two identifiers
+/// would show up in Firestore as two devices. Returns NO if the write failed
+/// or was refused.
++ (BOOL)setClientID:(NSString *)clientID;
 
 /// Random, regenerated every launch. Groups the reports from a single run.
 + (NSString *)sessionID;
