@@ -1,4 +1,5 @@
 import UIKit
+import FirebaseCore
 import React
 import React_RCTAppDelegate
 import ReactAppDependencyProvider
@@ -14,6 +15,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
+    // Before everything else: the first thing JavaScript does with Firestore
+    // is claim this install's client identifier, and nothing Firebase can be
+    // touched until this has run.
+    FirebaseApp.configure()
+
     // Fill the report metadata before anything can be reported: the SDK is
     // already watching by the time this runs, and a threat found now would
     // otherwise reach the dashboard with nothing identifying it.

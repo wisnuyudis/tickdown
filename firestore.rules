@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// Analytics identity for Tickdown installs.
+//
+// The whole collision guard for an eight-character identifier lives in the
+// `allow create` below. In Firestore rules `create` means, by definition, that
+// the document does not exist yet: a write to an identifier somebody already
+// holds arrives as an `update`, matches nothing, and is refused. The app reads
+// that `permission-denied` as "taken" and tries its next candidate.
+//
+// Which is why nothing here may ever allow an update to a client document. An
+// update rule would turn a losing collision into a silent takeover of somebody
+// else's identifier. Everything that changes about an install goes in the
+// events subcollection instead.
+//
+// Nothing is readable. The app never needs to read what it wrote, and not
+// granting it keeps the collection from being enumerable by anyone who signs
+// in anonymously — which is anyone at all.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /clients/{clientId} {
+      allow create: if request.auth != null
+                    // Crockford base 32, without I, L, O and U.
+                    && clientId.matches('^CD[0-9A-HJKMNP-TV-Z]{6}$')
+                    && request.resource.data.clientId == clientId
+                    && request.resource.data.keys().hasOnly(
+                         ['clientId', 'createdAt', 'platform', 'firstVersion', 'firstBuild'])
+                    // Forces serverTimestamp(): a device with a wrong clock
+                    // cannot backdate itself, and nor can anyone else.
+                    && request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if false;
+
+      match /events/{eventId} {
+        allow create: if request.auth != null
+                      // No events for identifiers that were never claimed.
+                      && exists(/databases/$(database)/documents/clients/$(clientId))
+                      && request.resource.data.keys().hasOnly(
+                           ['type', 'at', 'platform', 'osVersion', 'version', 'build'])
+                      && request.resource.data.type in
+                           ['install', 'update', 'onboarding_completed']
+                      && request.resource.data.at == request.time;
+
+        allow read, update, delete: if false;
+      }
+    }
+  }
+}
