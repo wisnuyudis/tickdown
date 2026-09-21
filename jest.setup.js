@@ -24,3 +24,33 @@ jest.mock('@react-native-async-storage/async-storage', () => {
     },
   };
 });
+
+/**
+ * @react-native-firebase ships ES modules that Jest will not load, and every
+ * call into it needs a native module that does not exist in a test anyway.
+ *
+ * These are the bare shapes needed for a module to import cleanly. Tests that
+ * actually care what gets written — `src/client/identity.test.ts` — replace
+ * them with their own stand-ins that record the calls.
+ */
+jest.mock('@react-native-firebase/app', () => ({
+  __esModule: true,
+  getApp: jest.fn(() => ({})),
+  initializeApp: jest.fn(() => ({})),
+}));
+
+jest.mock('@react-native-firebase/auth', () => ({
+  __esModule: true,
+  getAuth: jest.fn(() => ({ currentUser: null })),
+  signInAnonymously: jest.fn(() => Promise.resolve({})),
+}));
+
+jest.mock('@react-native-firebase/firestore', () => ({
+  __esModule: true,
+  getFirestore: jest.fn(() => ({})),
+  doc: jest.fn(() => ({})),
+  collection: jest.fn(() => ({})),
+  setDoc: jest.fn(() => Promise.resolve()),
+  addDoc: jest.fn(() => Promise.resolve({})),
+  serverTimestamp: jest.fn(() => 'SERVER_TIME'),
+}));
