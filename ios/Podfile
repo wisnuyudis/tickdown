@@ -53,11 +53,22 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
-linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
-end
+# Static frameworks, not the CocoaPods default of static libraries.
+#
+# Firebase's Swift pods need a real module map, and a static library does not
+# give them one: the generated FirebaseAuth-Swift.h lands in a directory the
+# umbrella header does not look in, and the build dies on a header that is
+# right there on disk.
+#
+# Static *frameworks* fix that and still link into the app binary, so nothing
+# new is embedded — the IPA carries the same lone hermes.framework it always
+# did, and AppSealing sees the structure it has always sealed. The dynamic
+# linkage the error messages keep suggesting would have changed that.
+#
+# USE_FRAMEWORKS still overrides, for anyone who needs to compare.
+linkage = (ENV['USE_FRAMEWORKS'] || 'static').to_sym
+Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+use_frameworks! :linkage => linkage
 
 target 'Tickdown' do
   config = use_native_modules!
@@ -91,6 +102,30 @@ target 'Tickdown' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # gRPC's C++ sources include abseil the plain way — "absl/strings/...".
+    # Once every pod is a framework, CocoaPods stops populating Pods/Headers
+    # and relies on modules instead, which those sources do not use, so the
+    # includes resolve against nothing. The headers are still right there in
+    # Pods/abseil; this just says where.
+    # Every pod target, not just the gRPC ones: FirebaseFirestoreInternal
+    # includes gRPC's headers, which include abseil's, so the include chain
+    # reaches absl from targets whose names say nothing about either. Pods/abseil
+    # contains nothing but absl/, so this can only ever resolve an absl include
+    # and cannot shadow another pod's headers.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        abseil = '"${PODS_ROOT}/abseil"'
+        existing = config.build_settings['HEADER_SEARCH_PATHS'] || ['$(inherited)']
+        existing = [existing] if existing.is_a?(String)
+        next if existing.any? { |path| path.include?('abseil') }
+
+        config.build_settings['HEADER_SEARCH_PATHS'] = existing + [abseil]
+      end
+    end
+    # CocoaPods has already written the project by the time this hook runs, so
+    # the change only survives if it is saved again.
+    installer.pods_project.save
 
     # fmt 11.0.2 (pinned by RCT-Folly) fails to build with the clang shipped in
     # Xcode 26: inside the consteval basic_format_string constructor the checker

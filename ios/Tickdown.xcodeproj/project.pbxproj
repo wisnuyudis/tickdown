@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		043E503CE75946E2A508B7AC /* LEASection.mm in Sources */ = {isa = PBXBuildFile; fileRef = C9DDE3330927400FA3C56052 /* LEASection.mm */; };
-		0C80B921A6F3F58F76C31292 /* libPods-Tickdown.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DCACB8F33CDC322A6C60F78 /* libPods-Tickdown.a */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
 		1BDACA1EC4241A3992F99EE4 /* LiveActivityManager.m in Sources */ = {isa = PBXBuildFile; fileRef = 2BE10ADD63FBFFFFCE14BBE3 /* LiveActivityManager.m */; };
 		27C3602811A84CA287148BDD /* TickdownActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76460A8AAC2F7ADC5E526133 /* TickdownActivityAttributes.swift */; };
@@ -23,6 +22,7 @@
 		98C30B9C3035A0B60025E404 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 98C30B9B3035A0B60025E404 /* WidgetKit.framework */; };
 		98C30B9E3035A0B60025E404 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 98C30B9D3035A0B60025E404 /* SwiftUI.framework */; };
 		98C30BAB3035A0B70025E404 /* TickdownWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 98C30B9A3035A0B60025E404 /* TickdownWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A95F45F65C7F02E316A125AF /* Pods_Tickdown.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E827C5E123626A0ED1515C0C /* Pods_Tickdown.framework */; };
 		ADEF0001C0DE0001C0DE0001 /* AppSealingInterfaceBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = ADEF0002C0DE0002C0DE0002 /* AppSealingInterfaceBridge.mm */; };
 		ADEF0004C0DE0004C0DE0004 /* CallRiskMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADEF0006C0DE0006C0DE0006 /* CallRiskMonitor.swift */; };
 		ADEF0005C0DE0005C0DE0005 /* CallRiskMonitor.m in Sources */ = {isa = PBXBuildFile; fileRef = ADEF0007C0DE0007C0DE0007 /* CallRiskMonitor.m */; };
@@ -75,7 +75,6 @@
 		35E9148B3F902EDA13540088 /* NotificationManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = NotificationManager.swift; path = Tickdown/NotificationManager.swift; sourceTree = "<group>"; };
 		3B4392A12AC88292D35C810B /* Pods-Tickdown.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Tickdown.debug.xcconfig"; path = "Target Support Files/Pods-Tickdown/Pods-Tickdown.debug.xcconfig"; sourceTree = "<group>"; };
 		5709B34CF0A7D63546082F79 /* Pods-Tickdown.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Tickdown.release.xcconfig"; path = "Target Support Files/Pods-Tickdown/Pods-Tickdown.release.xcconfig"; sourceTree = "<group>"; };
-		5DCACB8F33CDC322A6C60F78 /* libPods-Tickdown.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Tickdown.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		745A2AAE5849158FBC4EB194 /* LiveActivityManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveActivityManager.swift; path = Tickdown/LiveActivityManager.swift; sourceTree = "<group>"; };
 		761780EC2CA45674006654EE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = Tickdown/AppDelegate.swift; sourceTree = "<group>"; };
 		76460A8AAC2F7ADC5E526133 /* TickdownActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = TickdownActivityAttributes.swift; path = Shared/TickdownActivityAttributes.swift; sourceTree = "<group>"; };
@@ -94,6 +93,7 @@
 		C104D74D9EA94700981F266F /* AppSealingFramework.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = AppSealingFramework.xcframework; path = AppSealingSDK/Release/AppSealingFramework.xcframework; sourceTree = "<group>"; };
 		C9DDE3330927400FA3C56052 /* LEASection.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; name = LEASection.mm; path = AppSealingSDK/LEASection.mm; sourceTree = "<group>"; };
 		CA5035D0DF7CE4D6A5ACB312 /* NotificationManager.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; name = NotificationManager.m; path = Tickdown/NotificationManager.m; sourceTree = "<group>"; };
+		E827C5E123626A0ED1515C0C /* Pods_Tickdown.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Tickdown.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -128,7 +128,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				98B850013036E9CC006A1DD9 /* AppSealingFramework.xcframework in Frameworks */,
-				0C80B921A6F3F58F76C31292 /* libPods-Tickdown.a in Frameworks */,
+				A95F45F65C7F02E316A125AF /* Pods_Tickdown.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -179,9 +179,9 @@
 			children = (
 				C104D74D9EA94700981F266F /* AppSealingFramework.xcframework */,
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				5DCACB8F33CDC322A6C60F78 /* libPods-Tickdown.a */,
 				98C30B9B3035A0B60025E404 /* WidgetKit.framework */,
 				98C30B9D3035A0B60025E404 /* SwiftUI.framework */,
+				E827C5E123626A0ED1515C0C /* Pods_Tickdown.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -611,6 +611,19 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"${PODS_CONFIGURATION_BUILD_DIR}/ReactCommon/ReactCommon.framework/Headers",
+					"${PODS_CONFIGURATION_BUILD_DIR}/ReactCommon/ReactCommon.framework/Headers/react/nativemodule/core",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-runtimeexecutor/React_runtimeexecutor.framework/Headers",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-runtimeexecutor/React_runtimeexecutor.framework/Headers/platform/ios",
+					"${PODS_CONFIGURATION_BUILD_DIR}/ReactCommon-Samples/ReactCommon_Samples.framework/Headers",
+					"${PODS_CONFIGURATION_BUILD_DIR}/ReactCommon-Samples/ReactCommon_Samples.framework/Headers/platform/ios",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-Fabric/React_Fabric.framework/Headers/react/renderer/components/view/platform/cxx",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-NativeModulesApple/React_NativeModulesApple.framework/Headers",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-graphics/React_graphics.framework/Headers",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-graphics/React_graphics.framework/Headers/react/renderer/graphics/platform/ios",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					/usr/lib/swift,
@@ -680,6 +693,19 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"${PODS_CONFIGURATION_BUILD_DIR}/ReactCommon/ReactCommon.framework/Headers",
+					"${PODS_CONFIGURATION_BUILD_DIR}/ReactCommon/ReactCommon.framework/Headers/react/nativemodule/core",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-runtimeexecutor/React_runtimeexecutor.framework/Headers",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-runtimeexecutor/React_runtimeexecutor.framework/Headers/platform/ios",
+					"${PODS_CONFIGURATION_BUILD_DIR}/ReactCommon-Samples/ReactCommon_Samples.framework/Headers",
+					"${PODS_CONFIGURATION_BUILD_DIR}/ReactCommon-Samples/ReactCommon_Samples.framework/Headers/platform/ios",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-Fabric/React_Fabric.framework/Headers/react/renderer/components/view/platform/cxx",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-NativeModulesApple/React_NativeModulesApple.framework/Headers",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-graphics/React_graphics.framework/Headers",
+					"${PODS_CONFIGURATION_BUILD_DIR}/React-graphics/React_graphics.framework/Headers/react/renderer/graphics/platform/ios",
+				);
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					/usr/lib/swift,
