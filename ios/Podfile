@@ -1,3 +1,48 @@
+# react-native-firebase 26 resolves the Firebase iOS SDK through Swift Package
+# Manager by default, and refuses to install alongside static linkage — which
+# is what this project has, since use_frameworks! below only runs when
+# USE_FRAMEWORKS is set. firebase-ios-sdk's SPM products are automatic
+# libraries, so each RNFB pod would embed its own copy of Firebase and they
+# would collide as duplicate symbols at link time.
+#
+# The alternative the error suggests is :linkage => :dynamic, which changes how
+# every pod in the project links. Not worth it here: AppSealing seals and
+# re-signs the executable and its frameworks, fmt is hand-patched below for
+# Xcode 26, and there is a widget extension to embed. Each is somewhere dynamic
+# linkage can break, and none of them has anything to do with Firebase.
+#
+# So take the other door: Firebase comes from CocoaPods, the way it did for
+# years before SPM support existed, and the project's linkage is untouched.
+$RNFirebaseDisableSPM = true
+
+# React Native's post-install hook runs `find ios -name Info.plist`, reads each
+# hit as text to look for git conflict markers, and writes RCTNewArchEnabled
+# into it. The AppSealing xcframework carries four Info.plist files of its own,
+# and framework bundles store theirs as binary plists — so the text read fails
+# with "invalid byte sequence in UTF-8" and pod install dies in the hook.
+#
+# Converting them to XML would get past the read and straight into something
+# worse: the hook would then write RCTNewArchEnabled into a signed vendored
+# framework, breaking the signature that AppSealing exists to check.
+#
+# So widen the hook's own exclusion list instead. Patched before the require
+# below, because that is what loads this file — afterwards the method is
+# already in memory and editing the file on disk changes nothing. Idempotent,
+# and silently skipped if upstream ever renames the list.
+new_arch_rb = File.join(__dir__, '..', 'node_modules', 'react-native', 'scripts',
+                        'cocoapods', 'new_architecture.rb')
+if File.exist?(new_arch_rb)
+  contents = File.read(new_arch_rb)
+  patched = contents.sub(
+    'excluded_info_plist = ["/Pods", "Tests", "metainternal", ".bundle", "build/", "DerivedData/"]',
+    'excluded_info_plist = ["/Pods", "Tests", "metainternal", ".bundle", "build/", "DerivedData/", ".xcframework", ".framework"]'
+  )
+  if patched != contents
+    File.write(new_arch_rb, patched)
+    Pod::UI.puts 'Patched new_architecture.rb to leave vendored frameworks alone'.green
+  end
+end
+
 # Resolve react_native_pods.rb with node to allow for hoisting
 require Pod::Executable.execute_command('node', ['-p',
   'require.resolve(
@@ -8,14 +53,40 @@ require Pod::Executable.execute_command('node', ['-p',
 platform :ios, min_ios_version_supported
 prepare_react_native_project!
 
-linkage = ENV['USE_FRAMEWORKS']
-if linkage != nil
-  Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
-  use_frameworks! :linkage => linkage.to_sym
-end
+# Static frameworks, not the CocoaPods default of static libraries.
+#
+# Firebase's Swift pods need a real module map, and a static library does not
+# give them one: the generated FirebaseAuth-Swift.h lands in a directory the
+# umbrella header does not look in, and the build dies on a header that is
+# right there on disk.
+#
+# Static *frameworks* fix that and still link into the app binary, so nothing
+# new is embedded — the IPA carries the same lone hermes.framework it always
+# did, and AppSealing sees the structure it has always sealed. The dynamic
+# linkage the error messages keep suggesting would have changed that.
+#
+# USE_FRAMEWORKS still overrides, for anyone who needs to compare.
+linkage = (ENV['USE_FRAMEWORKS'] || 'static').to_sym
+Pod::UI.puts "Configuring Pod with #{linkage}ally linked Frameworks".green
+use_frameworks! :linkage => linkage
 
 target 'Tickdown' do
   config = use_native_modules!
+
+  # Firebase's Swift pods (FirebaseAuth, FirebaseCoreInternal, FirebaseFirestore)
+  # import these from Swift, but the dependencies are Objective-C and ship no
+  # module map — and a Swift pod built as a static library cannot import what
+  # has no module. CocoaPods refuses the install rather than failing later.
+  #
+  # Named one by one on purpose. The global `use_modular_headers!` the error
+  # also suggests would change header generation for every pod in the project,
+  # React-Core included, which is a well-known way to break a React Native
+  # build. These five are exactly the ones CocoaPods asked for.
+  pod 'GoogleUtilities', :modular_headers => true
+  pod 'FirebaseAuthInterop', :modular_headers => true
+  pod 'FirebaseAppCheckInterop', :modular_headers => true
+  pod 'FirebaseFirestoreInternal', :modular_headers => true
+  pod 'RecaptchaInterop', :modular_headers => true
 
   use_react_native!(
     :path => config[:reactNativePath],
@@ -31,6 +102,30 @@ target 'Tickdown' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # gRPC's C++ sources include abseil the plain way — "absl/strings/...".
+    # Once every pod is a framework, CocoaPods stops populating Pods/Headers
+    # and relies on modules instead, which those sources do not use, so the
+    # includes resolve against nothing. The headers are still right there in
+    # Pods/abseil; this just says where.
+    # Every pod target, not just the gRPC ones: FirebaseFirestoreInternal
+    # includes gRPC's headers, which include abseil's, so the include chain
+    # reaches absl from targets whose names say nothing about either. Pods/abseil
+    # contains nothing but absl/, so this can only ever resolve an absl include
+    # and cannot shadow another pod's headers.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        abseil = '"${PODS_ROOT}/abseil"'
+        existing = config.build_settings['HEADER_SEARCH_PATHS'] || ['$(inherited)']
+        existing = [existing] if existing.is_a?(String)
+        next if existing.any? { |path| path.include?('abseil') }
+
+        config.build_settings['HEADER_SEARCH_PATHS'] = existing + [abseil]
+      end
+    end
+    # CocoaPods has already written the project by the time this hook runs, so
+    # the change only survives if it is saved again.
+    installer.pods_project.save
 
     # fmt 11.0.2 (pinned by RCT-Folly) fails to build with the clang shipped in
     # Xcode 26: inside the consteval basic_format_string constructor the checker
